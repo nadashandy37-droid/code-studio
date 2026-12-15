@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nadashandy37-droid.github.io/code-studio/sitemap.xml
