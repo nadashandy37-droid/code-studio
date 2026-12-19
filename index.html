@@ -399,6 +399,17 @@ html[data-theme="light"] .hl-ed::selection{background:rgba(201,24,107,.18)}
 .palette-hex{width:88px;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:7px 9px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left}
 .palette .mini{flex:0 0 auto}
 
+/* find bar */
+.findbar{display:none;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);flex:0 0 auto}
+.findbar.on{display:flex}
+.find-in{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13px;direction:ltr;text-align:left}
+.find-in:focus{outline:2px solid var(--focus);outline-offset:1px}
+.find-n{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:46px;text-align:center;flex:0 0 auto}
+.find-b{flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
+.find-b:active{transform:scale(.95)}
+.seg .find-btn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;color:var(--pink-soft);border-color:var(--chip-line)}
+.seg .find-btn svg{width:14px;height:14px;display:block}
+
 /* professional pass: motion, depth and clearer controls */
 .chip{transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease}
 .chip:hover{border-color:var(--pink);box-shadow:0 2px 8px var(--accent-shadow)}
@@ -721,6 +732,15 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
       <button type="button" role="tab" data-file="html" aria-selected="true">Page</button>
       <button type="button" role="tab" data-file="css" aria-selected="false">Design</button>
       <button type="button" role="tab" data-file="js" aria-selected="false">Actions</button>
+      <button type="button" class="find-btn" id="web-find-btn" aria-label="Find in code" title="Find in code (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-en="Find" data-ar="بحث">Find</span></button>
+    </div>
+
+    <div class="findbar" id="web-find">
+      <input class="find-in" id="web-find-in" type="text" placeholder="Find in code" aria-label="Find in code" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <span class="find-n" id="web-find-n">0/0</span>
+      <button class="find-b" id="web-find-prev" type="button" aria-label="Previous match" title="Previous (Shift+Enter)">&#8593;</button>
+      <button class="find-b" id="web-find-next" type="button" aria-label="Next match" title="Next (Enter)">&#8595;</button>
+      <button class="find-b" id="web-find-close" type="button" aria-label="Close find" title="Close (Esc)">&#10005;</button>
     </div>
     <div class="edwrap hlwrap"><pre class="gutter" id="web-gutter" aria-hidden="true"></pre><pre class="hl codeface" id="web-hl" aria-hidden="true"></pre>
       <textarea id="web-editor" class="ed hl-ed codeface" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
@@ -753,6 +773,15 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
       <button type="button" role="tab" data-tab="notes" aria-selected="false">Notes</button>
       <button type="button" role="tab" data-tab="ex" aria-selected="false">Exercises</button>
       <button type="button" role="tab" data-tab="be" aria-selected="false">Behind the app</button>
+      <button type="button" class="find-btn" id="py-find-btn" aria-label="Find in code" title="Find in code (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-en="Find" data-ar="بحث">Find</span></button>
+    </div>
+
+    <div class="findbar" id="py-find">
+      <input class="find-in" id="py-find-in" type="text" placeholder="Find in code" aria-label="Find in code" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <span class="find-n" id="py-find-n">0/0</span>
+      <button class="find-b" id="py-find-prev" type="button" aria-label="Previous match" title="Previous (Shift+Enter)">&#8593;</button>
+      <button class="find-b" id="py-find-next" type="button" aria-label="Next match" title="Next (Enter)">&#8595;</button>
+      <button class="find-b" id="py-find-close" type="button" aria-label="Close find" title="Close (Esc)">&#10005;</button>
     </div>
 
     <div class="pane on" id="pane-py">
@@ -1268,6 +1297,7 @@ function go(name, noPush) {
 
 var APP_TABS = ['py', 'notes', 'ex', 'be'];
 function showAppTab(t) {
+  if (APP_TABS.indexOf(t) < 0) return;
   appTab = t;
   for (var i = 0; i < APP_TABS.length; i++) {
     var p = $('pane-' + APP_TABS[i]);
@@ -1347,6 +1377,7 @@ function saveWeb() {
 }
 
 function selectFile(f) {
+  if (typeof f !== 'string' || FILES.indexOf(f) < 0) return;
   saveWeb();
   webFile = f;
   webEditor.value = webCode[f];
@@ -1362,7 +1393,7 @@ function selectFile(f) {
 (function () {
   var bs = $('seg-web').querySelectorAll('button');
   for (var i = 0; i < bs.length; i++) {
-    bs[i].addEventListener('click', function () { selectFile(this.getAttribute('data-file')); });
+    bs[i].addEventListener('click', function () { var f = this.getAttribute('data-file'); if (f) selectFile(f); });
   }
 })();
 
@@ -2196,7 +2227,7 @@ $('run-cancel').addEventListener('click', function () { closeSheet('warn-sheet')
 (function () {
   var bs = $('seg-app').querySelectorAll('button');
   for (var i = 0; i < bs.length; i++) {
-    bs[i].addEventListener('click', function () { showAppTab(this.getAttribute('data-tab')); });
+    bs[i].addEventListener('click', function () { var t = this.getAttribute('data-tab'); if (t) showAppTab(t); });
   }
 })();
 
@@ -3657,6 +3688,96 @@ webEditor.addEventListener('input', function () { gutterPaint(webEditor, $('web-
 pyEditor.addEventListener('input', function () { gutterPaint(pyEditor, $('py-gutter')); });
 window.addEventListener('resize', function () { gutterAll(); });
 gutterAll();
+
+/* ---------- find in the current file ---------- */
+function findCollect(st, q) {
+  st.hits = [];
+  st.i = -1;
+  st.q = q || '';
+  if (!q) return;
+  var v = st.ed.value.toLowerCase(), ql = q.toLowerCase(), at = v.indexOf(ql), step = Math.max(1, ql.length);
+  while (at > -1 && st.hits.length < 500) {
+    st.hits.push(at);
+    at = v.indexOf(ql, at + step);
+  }
+}
+
+function findSelect(st) {
+  if (!st.hits.length) { st.n.textContent = '0/0'; return; }
+  var q = st.q || '', s = st.hits[st.i], e = s + q.length, ed = st.ed;
+  st.n.textContent = (st.i + 1) + '/' + st.hits.length;
+  try { ed.focus(); } catch (err) {}
+  try { ed.setSelectionRange(s, e); } catch (err2) {}
+  var before = ed.value.slice(0, s).split('\n').length - 1;
+  var top = before * 22.275 - ed.clientHeight / 3;
+  ed.scrollTop = Math.max(0, top);
+  if (ed === webEditor) {
+    if (typeof hlWeb === 'function') hlWeb();
+    if (typeof gutterPaint === 'function') gutterPaint(webEditor, $('web-gutter'));
+  } else {
+    if (typeof hlPy === 'function') hlPy();
+    if (typeof gutterPaint === 'function') gutterPaint(pyEditor, $('py-gutter'));
+  }
+}
+
+function findShow(st, q) {
+  findCollect(st, q);
+  if (!st.hits.length) { st.n.textContent = '0/0'; return; }
+  st.i = 0;
+  findSelect(st);
+}
+
+function findStep(st, d) {
+  if (!st.hits.length) return;
+  st.i = (st.i + d + st.hits.length) % st.hits.length;
+  findSelect(st);
+}
+
+function findHide(st) {
+  st.bar.className = 'findbar';
+  st.hits = []; st.i = -1; st.q = '';
+  st.n.textContent = '0/0';
+  try { st.ed.focus(); } catch (e) {}
+}
+
+function findOpen(st) {
+  st.bar.className = 'findbar on';
+  var sel = '';
+  try { sel = st.ed.value.slice(st.ed.selectionStart, st.ed.selectionEnd); } catch (e) {}
+  if (sel && sel.length < 40 && sel.indexOf('\n') < 0) st.input.value = sel;
+  try { st.input.focus(); st.input.select(); } catch (e2) {}
+  findShow(st, st.input.value);
+}
+
+function findInit(ed, p) {
+  var st = { ed: ed, bar: $(p + '-find'), input: $(p + '-find-in'), n: $(p + '-find-n'), hits: [], i: -1, q: '' };
+  if (!st.bar || !st.input) return st;
+  st.input.addEventListener('input', function () { findShow(st, this.value); });
+  st.input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); findStep(st, e.shiftKey ? -1 : 1); }
+    else if (e.key === 'Escape') { e.preventDefault(); findHide(st); }
+  });
+  $(p + '-find-prev').addEventListener('click', function () { findStep(st, -1); });
+  $(p + '-find-next').addEventListener('click', function () { findStep(st, 1); });
+  $(p + '-find-close').addEventListener('click', function () { findHide(st); });
+  $(p + '-find-btn').addEventListener('click', function () { findOpen(st); });
+  return st;
+}
+
+var FIND_WEB = findInit(webEditor, 'web');
+var FIND_PY = findInit(pyEditor, 'py');
+
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')) {
+    var t = curScreen === 'app' ? FIND_PY : (curScreen === 'web' ? FIND_WEB : null);
+    if (t && t.bar) { e.preventDefault(); findOpen(t); }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (FIND_WEB.bar && FIND_WEB.bar.className.indexOf('on') > -1) findHide(FIND_WEB);
+    if (FIND_PY.bar && FIND_PY.bar.className.indexOf('on') > -1) findHide(FIND_PY);
+  }
+});
 
 
 hlWeb();
