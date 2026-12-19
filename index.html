@@ -3706,11 +3706,12 @@ function findSelect(st) {
   if (!st.hits.length) { st.n.textContent = '0/0'; return; }
   var q = st.q || '', s = st.hits[st.i], e = s + q.length, ed = st.ed;
   st.n.textContent = (st.i + 1) + '/' + st.hits.length;
-  try { ed.focus(); } catch (err) {}
   try { ed.setSelectionRange(s, e); } catch (err2) {}
   var before = ed.value.slice(0, s).split('\n').length - 1;
   var top = before * 22.275 - ed.clientHeight / 3;
   ed.scrollTop = Math.max(0, top);
+  /* keep the typing focus in the find box, or the next keystroke lands in the code */
+  try { st.input.focus(); } catch (err3) {}
   if (ed === webEditor) {
     if (typeof hlWeb === 'function') hlWeb();
     if (typeof gutterPaint === 'function') gutterPaint(webEditor, $('web-gutter'));
@@ -3764,8 +3765,18 @@ function findInit(ed, p) {
   return st;
 }
 
+function findKeys(ed, st) {
+  ed.addEventListener('keydown', function (e) {
+    if (!st.bar || st.bar.className.indexOf('on') < 0) return;
+    if (e.key === 'Enter') { e.preventDefault(); findStep(st, e.shiftKey ? -1 : 1); }
+    else if (e.key === 'Escape') { e.preventDefault(); findHide(st); }
+  });
+}
+
 var FIND_WEB = findInit(webEditor, 'web');
 var FIND_PY = findInit(pyEditor, 'py');
+findKeys(webEditor, FIND_WEB);
+findKeys(pyEditor, FIND_PY);
 
 document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')) {
