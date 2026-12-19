@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark" data-code="dark">
+<html lang="en" dir="ltr" data-theme="cream" data-code="cream">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -264,6 +264,18 @@ html[data-theme="light"]{
   --chip-bg:#fbeef4; --chip-line:#e7c3d6; --chip-fg:#8c1450;
 }
 
+html[data-theme="cream"]{
+  --bg:#f6f1e7; --surface:#fffcf5; --surface-2:#f1e9da; --line:#e3d8c4;
+  --text:#2b241c; --muted:#7a6d5c;
+  --pink:#b73b6a; --pink-2:#d0648d; --pink-soft:#9c2f5b; --pink-dim:#f8e6ee; --pink-deep:#8d2750;
+  --run-fg:#fffdf8; --ok:#1f7a52; --warn:#8a5a00; --err:#b3261e;
+  --focus:rgba(183,59,106,.35); --accent-shadow:rgba(120,95,60,.18);
+  --backdrop:rgba(43,36,28,.35); --bar:rgba(246,241,231,.94);
+  --toast-bg:#fffcf5; --toast-fg:#8d2750;
+  --glow-1:rgba(183,59,106,.06); --glow-2:rgba(180,150,90,.09);
+  --chip-bg:#fffcf5; --chip-line:#e7dcc8; --chip-fg:#8d2750;
+}
+
 /* ================= code colour (editor only) ================= */
 html[data-code="dark"]{
   --code-bg:#0c0a10; --code-fg:#d9d3e3; --caret:#ffd7e6;
@@ -274,6 +286,11 @@ html[data-code="light"]{
   --code-bg:#fbf9fc; --code-fg:#241f2b; --caret:#c9186b;
   --tk-k:#a3178a; --tk-s:#12703d; --tk-t:#0b63c4; --tk-a:#8a5a00;
   --tk-n:#b5451a; --tk-f:#6b3fbf; --tk-c:#6b6377; --tk-p:#4c4557;
+}
+html[data-code="cream"]{
+  --code-bg:#fbf6ec; --code-fg:#2b241c; --caret:#b73b6a;
+  --tk-k:#a3367a; --tk-s:#2f6b3a; --tk-t:#1f5c99; --tk-a:#8a5a00;
+  --tk-n:#a8542a; --tk-f:#6b4bb0; --tk-c:#8a7d6a; --tk-p:#6d6255;
 }
 html[data-code="blue"]{
   --code-bg:#080d16; --code-fg:#d7e3f5; --caret:#bfe0ff;
@@ -358,22 +375,46 @@ html[data-theme="light"] .hl-ed::selection{background:rgba(201,24,107,.18)}
 .tk-f{color:var(--tk-f)}
 .tk-c{color:var(--tk-c);font-style:italic}
 .tk-p{color:var(--tk-p)}
-.sugg{display:none;gap:7px;overflow-x:auto;padding:8px 10px 8px 46px;border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto;white-space:nowrap;scrollbar-width:none}
+.sugg{display:none;gap:7px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 46px;border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto;white-space:nowrap;scrollbar-width:none}
 .sugg::-webkit-scrollbar{display:none}
 .sugg.on{display:flex}
 .sugg .chip{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;direction:ltr}
 .sugg .chip.sw{width:40px;height:28px;padding:0;border-radius:8px;font-size:0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.palette{display:none;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface);overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+.palette{display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto}
 .palette.on{display:flex}
 .palette::-webkit-scrollbar{display:none}
 .palette-l{font-size:calc(11px * var(--ts));color:var(--muted);flex:0 0 auto;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
-.palette-row{display:flex;gap:6px;flex:0 0 auto}
+.palette-row{display:flex;gap:6px;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.palette-row::-webkit-scrollbar{display:none}
 .pcol{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid var(--line);padding:0;cursor:pointer}
 .pcol:active{transform:scale(.94)}
 .palette-pick{flex:0 0 auto;display:flex;align-items:center}
 .palette-pick input{width:30px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
 .palette-hex{width:88px;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:7px 9px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left}
 .palette .mini{flex:0 0 auto}
+
+/* professional pass: motion, depth and clearer controls */
+.chip{transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease}
+.chip:hover{border-color:var(--pink);box-shadow:0 2px 8px var(--accent-shadow)}
+.chip:active{transform:scale(.97)}
+.sugg{gap:8px;scroll-behavior:smooth}
+.pcol{transition:transform .12s ease,box-shadow .15s ease}
+.pcol:hover{box-shadow:0 0 0 2px var(--focus)}
+.pcol:active{transform:scale(.92)}
+.mini,.run-ico,.gear,.back,.run{transition:background .16s ease,color .16s ease,transform .12s ease,box-shadow .16s ease}
+.seg button{transition:background .18s ease,color .18s ease}
+.palette{box-shadow:inset 0 1px 0 var(--line)}
+.sugg .chip.sw:hover{box-shadow:0 0 0 2px var(--focus)}
+html[data-theme="cream"] .run,
+html[data-theme="cream"] .run-ico,
+html[data-theme="cream"] .logo{background:linear-gradient(145deg,#332b22,#5a4b3a);color:#fff8ee;box-shadow:0 6px 16px rgba(60,48,32,.18)}
+html[data-theme="cream"] .run:active{transform:scale(.99)}
+html[data-theme="cream"] .chip{box-shadow:0 1px 2px rgba(90,70,40,.06)}
+html[data-theme="cream"] .big{background:linear-gradient(135deg,#332b22,#57493a);color:#fff8ee;box-shadow:0 8px 20px rgba(60,48,32,.18)}
+html[data-theme="cream"] .big.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none;font-weight:600}
+html[data-theme="cream"] .edwrap{box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme="cream"] .hl-ed::selection{background:rgba(183,59,106,.18)}
+html[data-theme="cream"] .bar{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(90,70,40,.06)}
 .bar-b{display:flex;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto}
 .run{flex:1;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:calc(16px * var(--ts));font-weight:700;color:var(--run-fg);background:linear-gradient(135deg,var(--pink),var(--pink-2));cursor:pointer}
 .run:active{transform:scale(.99)}
@@ -681,10 +722,10 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
     <div class="sugg" id="web-sugg" aria-live="polite"></div>
     <div class="palette" id="web-palette">
       <span class="palette-l" data-en="Colour" data-ar="اللون">Colour</span>
-      <div class="palette-row" id="web-palette-row"></div>
       <label class="palette-pick" title="Full colour picker"><input type="color" id="web-color" value="#ff2d78" aria-label="Colour picker"></label>
       <input class="palette-hex" id="web-hex" type="text" maxlength="9" placeholder="#ff2d78" aria-label="Hex colour code" spellcheck="false" autocapitalize="off" autocorrect="off">
       <button class="mini" id="web-hex-go" type="button" data-en="Use" data-ar="استخدم">Use</button>
+      <div class="palette-row" id="web-palette-row"></div>
     </div>
     <div class="side" id="web-side">
       <div class="side-h"><b data-en="Result" data-ar="النتيجة">Result</b><button class="mini" id="web-side-js" type="button" data-en="Run with JS" data-ar="تشغيل مع JS">Run with JS</button></div>
@@ -3618,7 +3659,8 @@ function sideSoon(withJs) {
 
 /* ================= themes, fonts, text size ================= */
 var THEMES = [
-  { id: 'dark', name: 'Night', nameAr: 'ليلي', note: 'Black and pink (default)', noteAr: 'أسود ووردي (الافتراضي)', dots: ['#0b0a0d', '#ff5c9d', '#ffa1c6'] },
+  { id: 'cream', name: 'Cream', nameAr: 'لبني', note: 'Cream paper and ink (default)', noteAr: 'لبني وحبر (الافتراضي)', dots: ['#f6f1e7', '#332b22', '#b73b6a'] },
+  { id: 'dark', name: 'Night', nameAr: 'ليلي', note: 'Black and pink', noteAr: 'أسود ووردي', dots: ['#0b0a0d', '#ff5c9d', '#ffa1c6'] },
   { id: 'midnight', name: 'Blue', nameAr: 'أزرق', note: 'Navy and blue', noteAr: 'كحلي وأزرق', dots: ['#070b14', '#4aa8ff', '#8ac7ff'] },
   { id: 'mint', name: 'Mint', nameAr: 'نعناعي', note: 'Dark green', noteAr: 'أخضر داكن', dots: ['#07110d', '#3ddc97', '#8ff0c4'] },
   { id: 'violet', name: 'Violet', nameAr: 'بنفسجي', note: 'Deep purple', noteAr: 'بنفسجي غامق', dots: ['#0a0812', '#b18cff', '#cfb6ff'] },
@@ -3627,6 +3669,7 @@ var THEMES = [
 ];
 
 var CODES = [
+  { id: 'cream', name: 'Cream', nameAr: 'لبني', note: 'Warm paper, ink and rose', noteAr: 'ورق دافئ وحبر ووردي', dots: ['#fbf6ec', '#a3367a', '#2f6b3a'] },
   { id: 'dark', name: 'Dark', nameAr: 'داكن', note: 'Bright on near-black', noteAr: 'ألوان زاهية على خلفية داكنة', dots: ['#0c0a10', '#ff7ab8', '#9ee493'] },
   { id: 'light', name: 'Light', nameAr: 'فاتح', note: 'Dark ink on white', noteAr: 'حبر داكن على خلفية بيضاء', dots: ['#fbf9fc', '#a3178a', '#12703d'] },
   { id: 'blue', name: 'Blue', nameAr: 'أزرق', note: 'Cool blue on navy', noteAr: 'أزرق بارد على كحلي', dots: ['#080d16', '#79b8ff', '#ffd479'] },
@@ -3700,7 +3743,7 @@ function applyTheme(id) {
   for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
   if (!ok) id = 'dark';
   document.documentElement.setAttribute('data-theme', id);
-  store.set('studio:theme', id);
+  store.set('studio:theme2', id);
   pressOne($('theme-grid'), 'data-theme-id', id);
 }
 
@@ -3709,7 +3752,7 @@ function applyCode(id) {
   for (var i = 0; i < CODES.length; i++) if (CODES[i].id === id) ok = true;
   if (!ok) id = 'dark';
   document.documentElement.setAttribute('data-code', id);
-  store.set('studio:code', id);
+  store.set('studio:code2', id);
   pressOne($('code-grid'), 'data-code-id', id);
   hlWeb();
   hlPy();
@@ -3780,8 +3823,8 @@ function applySize(id) {
     }
   }
 
-  applyTheme(store.get('studio:theme', 'dark'));
-  applyCode(store.get('studio:code', 'dark'));
+  applyTheme(store.get('studio:theme2', 'cream'));
+  applyCode(store.get('studio:code2', 'cream'));
   applyFont(store.get('studio:font', 'system'));
   applySize(store.get('studio:size', 'normal'));
 
