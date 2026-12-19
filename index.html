@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="cream" data-code="cream">
+<html lang="en" dir="ltr" data-theme="sky" data-code="sky">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -276,6 +276,18 @@ html[data-theme="cream"]{
   --chip-bg:#fffcf5; --chip-line:#e7dcc8; --chip-fg:#8d2750;
 }
 
+html[data-theme="sky"]{
+  --bg:#e9f1fb; --surface:#f7fbff; --surface-2:#e1ebf8; --line:#cddff1;
+  --text:#16243a; --muted:#5b6b82;
+  --pink:#b73b6a; --pink-2:#d0648d; --pink-soft:#9c2f5b; --pink-dim:#f7e7ef; --pink-deep:#8d2750;
+  --run-fg:#fffdf8; --ok:#1f7a52; --warn:#8a5a00; --err:#b3261e;
+  --focus:rgba(59,120,183,.35); --accent-shadow:rgba(40,80,140,.18);
+  --backdrop:rgba(22,36,58,.35); --bar:rgba(233,241,251,.94);
+  --toast-bg:#f7fbff; --toast-fg:#8d2750;
+  --glow-1:rgba(120,170,230,.14); --glow-2:rgba(183,59,106,.05);
+  --chip-bg:#f7fbff; --chip-line:#d3e2f2; --chip-fg:#8d2750;
+}
+
 /* ================= code colour (editor only) ================= */
 html[data-code="dark"]{
   --code-bg:#0c0a10; --code-fg:#d9d3e3; --caret:#ffd7e6;
@@ -286,6 +298,11 @@ html[data-code="light"]{
   --code-bg:#fbf9fc; --code-fg:#241f2b; --caret:#c9186b;
   --tk-k:#a3178a; --tk-s:#12703d; --tk-t:#0b63c4; --tk-a:#8a5a00;
   --tk-n:#b5451a; --tk-f:#6b3fbf; --tk-c:#6b6377; --tk-p:#4c4557;
+}
+html[data-code="sky"]{
+  --code-bg:#f1f7fd; --code-fg:#16243a; --caret:#b73b6a;
+  --tk-k:#a3367a; --tk-s:#2f6b3a; --tk-t:#1f5c99; --tk-a:#8a5a00;
+  --tk-n:#a8542a; --tk-f:#6b4bb0; --tk-c:#7d8b9e; --tk-p:#5b6b82;
 }
 html[data-code="cream"]{
   --code-bg:#fbf6ec; --code-fg:#2b241c; --caret:#b73b6a;
@@ -431,6 +448,16 @@ html[data-theme="cream"] .big{background:linear-gradient(135deg,#332b22,#57493a)
 html[data-theme="cream"] .big.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none;font-weight:600}
 html[data-theme="cream"] .edwrap{box-shadow:inset 0 0 0 1px var(--line)}
 html[data-theme="cream"] .hl-ed::selection{background:rgba(183,59,106,.18)}
+
+html[data-theme="sky"] .run,
+html[data-theme="sky"] .run-ico,
+html[data-theme="sky"] .logo{background:linear-gradient(145deg,#1b2b44,#33507a);color:#f4f9ff;box-shadow:0 6px 16px rgba(30,55,95,.18)}
+html[data-theme="sky"] .big{background:linear-gradient(135deg,#1b2b44,#33507a);color:#f4f9ff;box-shadow:0 8px 20px rgba(30,55,95,.18)}
+html[data-theme="sky"] .big.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none;font-weight:600}
+html[data-theme="sky"] .chip{box-shadow:0 1px 2px rgba(40,70,110,.06)}
+html[data-theme="sky"] .edwrap{box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme="sky"] .hl-ed::selection{background:rgba(59,120,183,.18)}
+html[data-theme="sky"] .bar{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(40,70,110,.06)}
 html[data-theme="cream"] .bar{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(90,70,40,.06)}
 .bar-b{display:flex;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto}
 .run{flex:1;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:calc(16px * var(--ts));font-weight:700;color:var(--run-fg);background:linear-gradient(135deg,var(--pink),var(--pink-2));cursor:pointer}
@@ -3819,7 +3846,8 @@ function sideSoon(withJs) {
 
 /* ================= themes, fonts, text size ================= */
 var THEMES = [
-  { id: 'cream', name: 'Cream', nameAr: 'لبني', note: 'Cream paper and ink (default)', noteAr: 'لبني وحبر (الافتراضي)', dots: ['#f6f1e7', '#332b22', '#b73b6a'] },
+  { id: 'sky', name: 'Sky', nameAr: 'لبني', note: 'Light blue and ink (default)', noteAr: 'أزرق فاتح وحبر (الافتراضي)', dots: ['#e9f1fb', '#16243a', '#b73b6a'] },
+  { id: 'cream', name: 'Cream', nameAr: 'بيج', note: 'Cream paper and ink', noteAr: 'ورق بيج وحبر', dots: ['#f6f1e7', '#332b22', '#b73b6a'] },
   { id: 'dark', name: 'Night', nameAr: 'ليلي', note: 'Black and pink', noteAr: 'أسود ووردي', dots: ['#0b0a0d', '#ff5c9d', '#ffa1c6'] },
   { id: 'midnight', name: 'Blue', nameAr: 'أزرق', note: 'Navy and blue', noteAr: 'كحلي وأزرق', dots: ['#070b14', '#4aa8ff', '#8ac7ff'] },
   { id: 'mint', name: 'Mint', nameAr: 'نعناعي', note: 'Dark green', noteAr: 'أخضر داكن', dots: ['#07110d', '#3ddc97', '#8ff0c4'] },
@@ -3829,7 +3857,8 @@ var THEMES = [
 ];
 
 var CODES = [
-  { id: 'cream', name: 'Cream', nameAr: 'لبني', note: 'Warm paper, ink and rose', noteAr: 'ورق دافئ وحبر ووردي', dots: ['#fbf6ec', '#a3367a', '#2f6b3a'] },
+  { id: 'sky', name: 'Sky', nameAr: 'لبني', note: 'Cool paper, ink and rose', noteAr: 'ورق أزرق فاتح وحبر ووردي', dots: ['#f1f7fd', '#a3367a', '#2f6b3a'] },
+  { id: 'cream', name: 'Cream', nameAr: 'بيج', note: 'Warm paper, ink and rose', noteAr: 'ورق بيج دافئ وحبر ووردي', dots: ['#fbf6ec', '#a3367a', '#2f6b3a'] },
   { id: 'dark', name: 'Dark', nameAr: 'داكن', note: 'Bright on near-black', noteAr: 'ألوان زاهية على خلفية داكنة', dots: ['#0c0a10', '#ff7ab8', '#9ee493'] },
   { id: 'light', name: 'Light', nameAr: 'فاتح', note: 'Dark ink on white', noteAr: 'حبر داكن على خلفية بيضاء', dots: ['#fbf9fc', '#a3178a', '#12703d'] },
   { id: 'blue', name: 'Blue', nameAr: 'أزرق', note: 'Cool blue on navy', noteAr: 'أزرق بارد على كحلي', dots: ['#080d16', '#79b8ff', '#ffd479'] },
@@ -3903,7 +3932,7 @@ function applyTheme(id) {
   for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
   if (!ok) id = 'dark';
   document.documentElement.setAttribute('data-theme', id);
-  store.set('studio:theme2', id);
+  store.set('studio:theme3', id);
   pressOne($('theme-grid'), 'data-theme-id', id);
 }
 
@@ -3912,7 +3941,7 @@ function applyCode(id) {
   for (var i = 0; i < CODES.length; i++) if (CODES[i].id === id) ok = true;
   if (!ok) id = 'dark';
   document.documentElement.setAttribute('data-code', id);
-  store.set('studio:code2', id);
+  store.set('studio:code3', id);
   pressOne($('code-grid'), 'data-code-id', id);
   hlWeb();
   hlPy();
@@ -3983,8 +4012,8 @@ function applySize(id) {
     }
   }
 
-  applyTheme(store.get('studio:theme2', 'cream'));
-  applyCode(store.get('studio:code2', 'cream'));
+  applyTheme(store.get('studio:theme3', 'sky'));
+  applyCode(store.get('studio:code3', 'sky'));
   applyFont(store.get('studio:font', 'system'));
   applySize(store.get('studio:size', 'normal'));
 
