@@ -1258,6 +1258,18 @@ var DEFAULTS = {
   ].join('\n')
 };
 var webCode = {};
+var NEW_PAGE_HTML = [
+  '<!DOCTYPE html>',
+  '<html lang="en">',
+  '<head>',
+  '  <title>New page</title>',
+  '</head>',
+  '<body>',
+  '  ',
+  '</body>',
+  '</html>'
+].join('\n');
+
 for (var fi = 0; fi < FILES.length; fi++) webCode[FILES[fi]] = store.get('studio:' + FILES[fi], DEFAULTS[FILES[fi]]);
 
 var webEditor = $('web-editor');
@@ -1304,6 +1316,28 @@ function freshFrame() {
   lastDoc = '';
 }
 
+function isFullDoc(s) { return /<!doctype\s+html|<html[\s>]/i.test(s || ''); }
+
+function injectIntoDoc(doc, headBits, bodyBits) {
+  var out = doc;
+  if (!/<meta[^>]+charset/i.test(out)) headBits = '<meta charset="utf-8">' + headBits;
+  var h = out.search(/<\/head\s*>/i);
+  if (h > -1) out = out.slice(0, h) + headBits + out.slice(h);
+  else {
+    var b = out.search(/<body[\s>]/i);
+    if (b > -1) out = out.slice(0, b) + headBits + out.slice(b);
+    else {
+      var open = out.match(/<html[^>]*>/i);
+      if (open) out = out.replace(open[0], open[0] + headBits);
+      else out = headBits + out;
+    }
+  }
+  var cb = out.search(/<\/body\s*>/i);
+  if (cb > -1) out = out.slice(0, cb) + bodyBits + out.slice(cb);
+  else out = out + bodyBits;
+  return out;
+}
+
 function buildDoc(withJs) {
   var base = 'html,body{margin:0}body{padding:12px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;background:#fff;color:#111}*{max-width:100%}';
   var js = webCode.js.replace(/<\/script/gi, '<\\/script');
@@ -1317,10 +1351,12 @@ function buildDoc(withJs) {
       '\n;window.__ok=true;}catch(e){window.__err=(e&&e.message)||String(e);}});' + close;
     s2 = '<script>window.addEventListener("load",function(){if(!window.__ok){var d=document.createElement("pre");d.style.cssText="color:#b00;font-size:12px;white-space:pre-wrap;margin:8px 0 0";d.textContent="JS error: "+(function(m){if(!m)return "The code has a problem. Check it again.";if(/Cannot read properties of null/.test(m))return "No element with that id on the page.";if(/is not defined/.test(m))return "Unknown name: "+m.split(" ")[0];if(/is not a function/.test(m))return "That is not a function.";return m;})(window.__err);document.body.appendChild(d);}});' + close;
   }
-  return '<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8">' + csp +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Result</title>' +
-    '<style>' + base + '\n' + css + '</style>' + s1 + s2 + '</head><body>' +
-    (typeof fPicSwap === 'function' ? fPicSwap(webCode.html) : webCode.html) + '\n</body></html>';
+  var headBits = csp + '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>' + base + '\n' + css + '</style>';
+  var userHtml = (typeof fPicSwap === 'function' ? fPicSwap(webCode.html) : webCode.html);
+  if (isFullDoc(userHtml)) return injectIntoDoc(userHtml, headBits, s1 + s2);
+  return '<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8">' + headBits +
+    '<title>Result</title>' + s1 + s2 + '</head><body>' + userHtml + '\n</body></html>';
 }
 
 function showPreview(withJs) {
@@ -1714,6 +1750,42 @@ webEditor.addEventListener('input', function () {
   paintFor(webEditor, webFile, $('web-sugg'));
   schedulePreview();
 });
+
+/* ---------- closing tags write themselves ---------- */
+var CLOSE_TAGS = ('html head body title style script div p h1 h2 h3 h4 h5 h6 span a ul ol li table tr td th form input').split(' ');
+var CLOSE_MAP = {};
+for (var cti = 0; cti < CLOSE_TAGS.length; cti++) CLOSE_MAP[CLOSE_TAGS[cti]] = 1;
+var autoTagBusy = false;
+
+function autoCloseTag(e) {
+  if (autoTagBusy) return;
+  if (typeof webFile === 'undefined' || webFile !== 'html') return;
+  var ed = webEditor;
+  var pos = ed.selectionStart;
+  if (pos === null || pos !== ed.selectionEnd) return;
+  if (e) {
+    var fresh = (e.inputType === 'insertText' && e.data === '>') ||
+      (typeof e.inputType === 'string' && e.inputType.indexOf('insert') === 0 && ed.value.charAt(pos - 1) === '>');
+    if (!fresh) return;
+  }
+  var before = ed.value.slice(0, pos);
+  var m = before.match(/<([a-zA-Z][a-zA-Z0-9]*)(\s[^<>]*)?>$/);
+  if (!m) return;
+  var tag = m[1].toLowerCase();
+  if (!CLOSE_MAP[tag]) return;
+  var after = ed.value.slice(pos);
+  if (after.toLowerCase().indexOf('</' + tag + '>') === 0) return;
+  autoTagBusy = true;
+  ed.value = before + '</' + m[1] + '>' + after;
+  ed.selectionStart = ed.selectionEnd = pos;
+  try {
+    var ev;
+    try { ev = new Event('input', { bubbles: true }); } catch (er) { ev = document.createEvent('Event'); ev.initEvent('input', true, false); }
+    ed.dispatchEvent(ev);
+  } catch (er2) {}
+  autoTagBusy = false;
+}
+webEditor.addEventListener('input', autoCloseTag);
 webEditor.addEventListener('keyup', function () {
   if (webFile !== 'js' && webFile !== 'css' && webFile !== 'html') return;
 });
@@ -2864,7 +2936,7 @@ function cfSubmitName() {
   var mode = cfMode;
   var rec = {
     id: cfId(), name: name, mode: mode, updated: Date.now(),
-    html: mode === 'web' ? '<h1>New page</h1>\n<p>Write here.</p>' : '',
+    html: mode === 'web' ? NEW_PAGE_HTML : '',
     css: mode === 'web' ? 'body {\n  font-family: sans-serif;\n  padding: 16px;\n}\n' : '',
     js: '',
     py: mode === 'app' ? 'print("Hello")\n' : ''
@@ -2874,6 +2946,16 @@ function cfSubmitName() {
   cfWrite(); cfPut(rec);
   closeSheet('name-sheet');
   cfOpen(rec.id);
+  if (mode === 'web') {
+    selectFile('html');
+    try {
+      var bodyAt = webEditor.value.indexOf('<body>');
+      if (bodyAt > -1) {
+        var lineAt = webEditor.value.indexOf('\n', bodyAt);
+        if (lineAt > -1) webEditor.selectionStart = webEditor.selectionEnd = lineAt + 3;
+      }
+    } catch (e0) {}
+  }
   var to = mode === 'web' ? 'web' : 'app';
   setTimeout(function () { go(to); }, 140);
   toast(cfT('New file: ', 'ملف جديد: ') + name);
