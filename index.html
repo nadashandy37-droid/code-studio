@@ -355,7 +355,13 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:11px;padding:8px 11px;font-family:var(--mono);font-size:calc(13px * var(--ts))}
 .seg button[aria-selected="true"]{background:var(--pink-dim);border-color:var(--pink);color:var(--pink-soft);font-weight:700}
-.edwrap{flex:1;min-height:0;display:flex;background:var(--code-bg);overflow:hidden}
+.edwrap{flex:1;min-height:0;display:flex;background:var(--code-bg);overflow:hidden;position:relative}
+.gutter{position:absolute;left:0;top:0;bottom:0;margin:0;width:38px;overflow:hidden;text-align:right;
+  padding:12px 8px 20px 0;font-family:var(--mono);font-size:12.5px;line-height:22.275px;
+  color:var(--muted);opacity:.55;border-right:1px solid var(--line);background:var(--code-bg);
+  pointer-events:none;z-index:1;white-space:pre;user-select:none}
+.edwrap .hl.codeface,.edwrap .hl-ed.codeface{padding-left:46px}
+
 .hlwrap{position:relative}
 .codeface{font-family:var(--mono);font-size:13.5px;line-height:1.65;padding:12px 12px 20px;margin:0;border:0;tab-size:2;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;direction:ltr;text-align:left}
 .ed{flex:1;min-height:0;width:100%;outline:none;background:transparent;color:var(--code-fg);resize:none}
@@ -716,7 +722,7 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
       <button type="button" role="tab" data-file="css" aria-selected="false">Design</button>
       <button type="button" role="tab" data-file="js" aria-selected="false">Actions</button>
     </div>
-    <div class="edwrap hlwrap"><pre class="hl codeface" id="web-hl" aria-hidden="true"></pre>
+    <div class="edwrap hlwrap"><pre class="gutter" id="web-gutter" aria-hidden="true"></pre><pre class="hl codeface" id="web-hl" aria-hidden="true"></pre>
       <textarea id="web-editor" class="ed hl-ed codeface" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
     </div>
     <div class="sugg" id="web-sugg" aria-live="polite"></div>
@@ -755,7 +761,7 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
         <span class="eng-note" id="eng-note" data-en="A small practice version, not the full language." data-ar="نسخة تدريبية صغيرة، وليست اللغة كاملة.">A small practice version, not the full language.</span>
       </div>
       <div class="engbox" id="eng-box" hidden></div>
-      <div class="edwrap hlwrap"><pre class="hl codeface" id="py-hl" aria-hidden="true"></pre>
+      <div class="edwrap hlwrap"><pre class="gutter" id="py-gutter" aria-hidden="true"></pre><pre class="hl codeface" id="py-hl" aria-hidden="true"></pre>
         <textarea id="py-editor" class="ed hl-ed codeface" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor"></textarea>
       </div>
       <div class="sugg" id="py-sugg" aria-live="polite"></div>
@@ -3630,6 +3636,28 @@ pyEditor.addEventListener('scroll', function () { syncScroll(pyEditor, $('py-hl'
 webEditor.addEventListener('input', function () { hlSoon(webEditor, $('web-hl'), webFile); });
 pyEditor.addEventListener('input', function () { hlSoon(pyEditor, $('py-hl'), 'py'); });
 window.addEventListener('resize', function () { hlWeb(); hlPy(); });
+
+function gutterPaint(ed, g) {
+  if (!ed || !g) return;
+  var lines = ed.value.split('\n').length;
+  if (g.__n === lines) { g.scrollTop = ed.scrollTop; return; }
+  g.__n = lines;
+  var out = '';
+  for (var i = 1; i <= lines; i++) out += i + '\n';
+  g.textContent = out;
+  g.scrollTop = ed.scrollTop;
+}
+function gutterAll() {
+  gutterPaint(webEditor, $('web-gutter'));
+  gutterPaint(pyEditor, $('py-gutter'));
+}
+webEditor.addEventListener('scroll', function () { gutterPaint(webEditor, $('web-gutter')); });
+pyEditor.addEventListener('scroll', function () { gutterPaint(pyEditor, $('py-gutter')); });
+webEditor.addEventListener('input', function () { gutterPaint(webEditor, $('web-gutter')); });
+pyEditor.addEventListener('input', function () { gutterPaint(pyEditor, $('py-gutter')); });
+window.addEventListener('resize', function () { gutterAll(); });
+gutterAll();
+
 
 hlWeb();
 hlPy();
