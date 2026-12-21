@@ -721,6 +721,7 @@ html[dir="rtl"] .eng-pills{margin-left:0;margin-right:auto}
       <div class="row-links">
         <button class="link" id="go-plan" type="button">Plan</button>
       </div>
+      <p class="hint" id="home-offline" hidden data-en="No internet. The studio still works, and your code stays on this phone." data-ar="مفيش نت. الاستوديو لسه شغال، وكودك محفوظ على التليفون.">No internet. The studio still works, and your code stays on this phone.</p>
     </div>
   </section>
 
@@ -1066,6 +1067,15 @@ if __name__ == "__main__":
           <p>This file already works offline with everything inside it. To install it as an Android app it has to be packaged as an APK or hosted on a link, which needs an account and a fee, so later.</p>
         </div>
         <span class="state">Later</span>
+      </div>
+
+      <div class="track" id="offline-track">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.4a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></div>
+        <div style="flex:1">
+          <h4 data-en="Works without internet" data-ar="بيشتغل بدون إنترنت">Works without internet</h4>
+          <p id="offline-note" data-en="Checking…" data-ar="بيتحقق…">Checking…</p>
+        </div>
+        <span class="state" id="offline-state" data-en="Checking" data-ar="بيتحقق">Checking</span>
       </div>
 
       <details class="ex" style="margin-top:14px">
@@ -4125,15 +4135,88 @@ function applyLang(toAr) {
     if (btn) btn.classList.remove('show');
   });
 
+  // ---------- offline ----------
+  var offTag = document.getElementById('offline-state');
+  var offNote = document.getElementById('offline-note');
+  var homeOff = document.getElementById('home-offline');
+  var OFF_TXT = {
+    ready: {
+      tagEn: 'Offline ready', tagAr: 'جاهز بدون نت',
+      noteEn: 'Saved on this phone. It opens with no internet, and your code stays here.',
+      noteAr: 'متخزن على التليفون. بيفتح من غير نت، وكودك بيفضل هنا.'
+    },
+    pending: {
+      tagEn: 'Not saved yet', tagAr: 'لسه مش متخزن',
+      noteEn: 'Open it once while the internet is on, then it opens with no internet.',
+      noteAr: 'افتحيه مرة واحدة والنت شغال، وبعد كده هيفتح من غير نت.'
+    },
+    unsupported: {
+      tagEn: 'Not available', tagAr: 'مش متاح',
+      noteEn: 'This browser cannot save the studio for offline use. Open the link in Chrome.',
+      noteAr: 'المتصفح ده مش بيحفظ الاستوديو للاستخدام بدون نت. افتحي اللينك في كروم.'
+    }
+  };
+
+  function offPaint(state) {
+    var t = OFF_TXT[state] || OFF_TXT.pending;
+    var ar = (typeof langAr === 'function') ? langAr() : false;
+    window.__offlineState = state;
+    if (offTag) {
+      offTag.setAttribute('data-en', t.tagEn);
+      offTag.setAttribute('data-ar', t.tagAr);
+      offTag.textContent = ar ? t.tagAr : t.tagEn;
+      offTag.classList.toggle('now', state === 'ready');
+    }
+    if (offNote) {
+      offNote.setAttribute('data-en', t.noteEn);
+      offNote.setAttribute('data-ar', t.noteAr);
+      offNote.textContent = ar ? t.noteAr : t.noteEn;
+    }
+  }
+
+  function offAsk() {
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw) { offPaint('pending'); return; }
+    var ch = new MessageChannel();
+    var done = false;
+    var timer = setTimeout(function () { if (!done) offPaint(window.__offlineState === 'ready' ? 'ready' : 'pending'); }, 2500);
+    ch.port1.onmessage = function (e) {
+      done = true;
+      clearTimeout(timer);
+      offPaint(e.data && e.data.hasApp ? 'ready' : 'pending');
+    };
+    try { sw.postMessage({ type: 'status' }, [ch.port2]); }
+    catch (err) { clearTimeout(timer); offPaint('pending'); }
+  }
+
+  function offLineMark() {
+    if (!homeOff) return;
+    homeOff.hidden = navigator.onLine !== false;
+  }
+  window.addEventListener('online', offLineMark);
+  window.addEventListener('offline', offLineMark);
+  offLineMark();
+
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
+    window.__swError = null;
+    // Register straight away: waiting for every image can leave the studio unsaved.
+    navigator.serviceWorker.register('sw.js?v=4', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) {
         window.__swRegistered = true;
         window.__swScope = reg.scope;
-      }).catch(function (err) {
+        if (reg.update) { try { reg.update(); } catch (e) {} }
+        return navigator.serviceWorker.ready;
+      })
+      .then(function () { setTimeout(offAsk, 300); })
+      .catch(function (err) {
         window.__swError = String(err);
+        offPaint('pending');
       });
-    });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { offAsk(); });
+    setTimeout(offAsk, 1500);
+    setTimeout(offAsk, 5000);
+  } else {
+    offPaint('unsupported');
   }
 })();
 </script>
