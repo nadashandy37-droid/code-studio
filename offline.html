@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0d">
+<title>Code Studio — not saved yet</title>
+<style>
+  :root{--bg:#0b0a0d;--surface:#16131a;--line:#2c2433;--text:#f3eff6;--muted:#a99fb6;--pink:#ff5c9d}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:grid;place-items:center;padding:28px;text-align:center}
+  .card{max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 22px}
+  h1{font-size:20px;margin:0 0 10px}
+  p{margin:0 0 12px;color:var(--muted);font-size:15px}
+  .ar{direction:rtl;font-size:15px;color:var(--muted);margin-top:14px}
+  button{margin-top:8px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--pink);color:#0b0a0d;
+    font:600 16px system-ui,sans-serif;cursor:pointer}
+  svg{width:44px;height:44px;color:var(--pink);margin-bottom:6px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.4a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/><path d="M3 3l18 18"/>
+    </svg>
+    <h1>The studio is not saved on this phone yet</h1>
+    <p>Open it once while the internet is on. After that it opens with no internet.</p>
+    <p class="ar" lang="ar" dir="rtl">الاستوديو لسه مش متخزن على التليفون. افتحيه مرة واحدة والنت شغال، وبعد كده هيفتح من غير نت.</p>
+    <button type="button" onclick="location.replace('./')">Try again</button>
+  </div>
+</body>
+</html>
